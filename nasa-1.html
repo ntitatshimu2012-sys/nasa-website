@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NASA — Explore the Universe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Inter:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --nasa-red: #FC3D21;
+      --nasa-blue: #0B3D91;
+      --deep-space: #03050D;
+      --star-white: #E8F4FD;
+      --muted: #8899AA;
+      --panel: rgba(11, 61, 145, 0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--deep-space);
+      color: var(--star-white);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* === STARFIELD === */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* === NAV === */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 2.5rem;
+      background: rgba(3, 5, 13, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(252, 61, 33, 0.2);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.15em;
+      color: var(--star-white);
+    }
+
+    .nav-logo span { color: var(--nasa-red); }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--nasa-red); }
+
+    /* === HERO === */
+    #hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8rem 2.5rem 4rem;
+    }
+
+    .hero-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--nasa-red);
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 12vw, 10rem);
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      max-width: 800px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.4s forwards;
+    }
+
+    .hero-title .accent { color: var(--nasa-red); }
+
+    .hero-sub {
+      margin-top: 2rem;
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.6s forwards;
+    }
+
+    .hero-cta {
+      margin-top: 2.5rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.8s forwards;
+    }
+
+    .btn-primary {
+      background: var(--nasa-red);
+      color: #fff;
+      padding: 0.85rem 2rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+      display: inline-block;
+    }
+
+    .btn-primary:hover { background: #d42f10; transform: translateY(-2px); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--star-white);
+      padding: 0.85rem 2rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: 1px solid rgba(232, 244, 253, 0.3);
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, transform 0.2s;
+      display: inline-block;
+    }
+
+    .btn-outline:hover { border-color: var(--star-white); transform: translateY(-2px); }
+
+    /* orbit decoration */
+    .orbit-ring {
+      position: absolute;
+      right: -100px;
+      top: 50%;
+      transform: translateY(-55%);
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      border: 1px solid rgba(11, 61, 145, 0.4);
+      animation: spin 40s linear infinite;
+      pointer-events: none;
+    }
+
+    .orbit-ring::before {
+      content: '';
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      width: 12px; height: 12px;
+      background: var(--nasa-red);
+      border-radius: 50%;
+      box-shadow: 0 0 20px var(--nasa-red);
+      transform: translateX(-50%);
+    }
+
+    .orbit-ring-2 {
+      right: -200px;
+      width: 800px; height: 800px;
+      border-color: rgba(252, 61, 33, 0.1);
+      animation-duration: 70s;
+      animation-direction: reverse;
+    }
+
+    /* === STATS BAR === */
+    #stats {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      border-top: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .stat {
+      padding: 2rem;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+    }
+
+    .stat:last-child { border-right: none; }
+
+    .stat-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      color: var(--nasa-red);
+      letter-spacing: 0.05em;
+    }
+
+    .stat-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+    }
+
+    /* === MISSIONS === */
+    #missions {
+      position: relative;
+      z-index: 1;
+      padding: 6rem 2.5rem;
+    }
+
+    .section-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--nasa-red);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      letter-spacing: 0.03em;
+      line-height: 1;
+      margin-bottom: 3rem;
+    }
+
+    .missions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5px;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .mission-card {
+      background: var(--deep-space);
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .mission-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px;
+      height: 0;
+      background: var(--nasa-red);
+      transition: height 0.3s;
+    }
+
+    .mission-card:hover { background: rgba(11, 61, 145, 0.15); }
+    .mission-card:hover::before { height: 100%; }
+
+    .mission-id {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.2em;
+      margin-bottom: 1rem;
+    }
+
+    .mission-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    .mission-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .mission-status {
+      display: inline-block;
+      margin-top: 1.5rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+    }
+
+    .status-active {
+      background: rgba(0, 255, 100, 0.1);
+      color: #00ff64;
+      border: 1px solid rgba(0, 255, 100, 0.3);
+    }
+
+    .status-planned {
+      background: rgba(252, 61, 33, 0.1);
+      color: var(--nasa-red);
+      border: 1px solid rgba(252, 61, 33, 0.3);
+    }
+
+    .status-complete {
+      background: rgba(136, 153, 170, 0.1);
+      color: var(--muted);
+      border: 1px solid rgba(136, 153, 170, 0.3);
+    }
+
+    /* === APOD SECTION === */
+    #apod {
+      position: relative;
+      z-index: 1;
+      padding: 6rem 2.5rem;
+      background: linear-gradient(180deg, transparent, rgba(11,61,145,0.08), transparent);
+    }
+
+    .apod-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .apod-img-wrap {
+      position: relative;
+    }
+
+    .apod-img-wrap img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      display: block;
+    }
+
+    .apod-img-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(252,61,33,0.3);
+      pointer-events: none;
+    }
+
+    .apod-placeholder {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: linear-gradient(135deg, #0B3D91 0%, #03050D 50%, #1a0a20 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .apod-placeholder::before {
+      content: '✦';
+      position: absolute;
+      font-size: 6rem;
+      opacity: 0.04;
+      color: var(--star-white);
+    }
+
+    .apod-date {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--nasa-red);
+      letter-spacing: 0.2em;
+      margin-bottom: 1rem;
+    }
+
+    .apod-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      line-height: 1;
+      letter-spacing: 0.03em;
+      margin-bottom: 1.2rem;
+    }
+
+    .apod-text {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    /* === FOOTER === */
+    footer {
+      position: relative;
+      z-index: 1;
+      padding: 3rem 2.5rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.15em;
+    }
+
+    .footer-logo span { color: var(--nasa-red); }
+
+    .footer-copy {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* === ANIMATIONS === */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      from { transform: translateY(-55%) rotate(0deg); }
+      to   { transform: translateY(-55%) rotate(360deg); }
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      #hero { padding: 7rem 1.5rem 3rem; }
+      .orbit-ring, .orbit-ring-2 { display: none; }
+      .apod-inner { grid-template-columns: 1fr; gap: 2rem; }
+      #missions, #apod { padding: 4rem 1.5rem; }
+      footer { padding: 2rem 1.5rem; flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">NA<span>S</span>A</div>
+  <ul class="nav-links">
+    <li><a href="#missions">Missions</a></li>
+    <li><a href="#apod">Today in Space</a></li>
+    <li><a href="#">Research</a></li>
+    <li><a href="#">Gallery</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="orbit-ring"></div>
+  <div class="orbit-ring orbit-ring-2"></div>
+
+  <p class="hero-tag">// National Aeronautics and Space Administration</p>
+  <h1 class="hero-title">
+    FOR THE<br>
+    BENEFIT OF<br>
+    <span class="accent">ALL</span>
+  </h1>
+  <p class="hero-sub">
+    NASA explores the unknown in air and space, innovates for the benefit of humanity, and inspires the world through discovery.
+  </p>
+  <div class="hero-cta">
+    <a href="#missions" class="btn-primary">View Missions</a>
+    <a href="#apod" class="btn-outline">Today in Space</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stat">
+    <div class="stat-number" data-target="70">0</div>
+    <div class="stat-label">Years of Exploration</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number" data-target="135">0</div>
+    <div class="stat-label">Space Shuttle Flights</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number" data-target="12">0</div>
+    <div class="stat-label">Humans on the Moon</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number" data-target="280">0</div>
+    <div class="stat-label">Active Missions</div>
+  </div>
+</section>
+
+<!-- MISSIONS -->
+<section id="missions">
+  <p class="section-label">// Mission Control</p>
+  <h2 class="section-title">Current &amp; Future Missions</h2>
+
+  <div class="missions-grid">
+    <div class="mission-card">
+      <div class="mission-id">MSN-001 / DEEP SPACE</div>
+      <div class="mission-name">Artemis Program</div>
+      <p class="mission-desc">Return humans to the Moon and establish a sustainable presence, paving the way for Mars exploration.</p>
+      <span class="mission-status status-active">Active</span>
+    </div>
+    <div class="mission-card">
+      <div class="mission-id">MSN-002 / MARS</div>
+      <div class="mission-name">Perseverance Rover</div>
+      <p class="mission-desc">Seeking signs of ancient microbial life, collecting samples, and testing oxygen production on Mars.</p>
+      <span class="mission-status status-active">Active</span>
+    </div>
+    <div class="mission-card">
+      <div class="mission-id">MSN-003 / DEEP SPACE</div>
+      <div class="mission-name">James Webb Telescope</div>
+      <p class="mission-desc">Peering back over 13.6 billion years to observe the first galaxies formed after the Big Bang.</p>
+      <span class="mission-status status-active">Active</span>
+    </div>
+    <div class="mission-card">
+      <div class="mission-id">MSN-004 / SOLAR</div>
+      <div class="mission-name">Parker Solar Probe</div>
+      <p class="mission-desc">The fastest human-made object ever, diving into the Sun's corona to study solar wind and magnetic fields.</p>
+      <span class="mission-status status-active">Active</span>
+    </div>
+    <div class="mission-card">
+      <div class="mission-id">MSN-005 / MARS</div>
+      <div class="mission-name">Mars Sample Return</div>
+      <p class="mission-desc">Bringing Martian rock and soil samples back to Earth for the most detailed planetary analysis ever conducted.</p>
+      <span class="mission-status status-planned">Planned</span>
+    </div>
+    <div class="mission-card">
+      <div class="mission-id">MSN-006 / LEGACY</div>
+      <div class="mission-name">Apollo 11</div>
+      <p class="mission-desc">The first crewed lunar landing. On July 20, 1969, humans set foot on the Moon for the first time in history.</p>
+      <span class="mission-status status-complete">Complete</span>
+    </div>
+  </div>
+</section>
+
+<!-- APOD SECTION -->
+<section id="apod">
+  <div class="apod-inner">
+    <div class="apod-img-wrap">
+      <div class="apod-placeholder">ASTRONOMY PICTURE OF THE DAY</div>
+    </div>
+    <div>
+      <p class="apod-date" id="apod-date">// LOADING DATE...</p>
+      <h2 class="apod-title" id="apod-title">Astronomy Picture of the Day</h2>
+      <p class="apod-text" id="apod-text">
+        Every day NASA features a different photograph or image of our fascinating universe, along with a brief explanation written by a professional astronomer.
+      </p>
+      <div class="hero-cta" style="margin-top: 2rem;">
+        <a href="https://apod.nasa.gov" target="_blank" class="btn-primary">View on NASA</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NA<span>S</span>A</div>
+  <p class="footer-copy">© 2025 National Aeronautics and Space Administration · nasa.gov</p>
+</footer>
+
+<script>
+  // === STARFIELD ===
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 220; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.2 + 0.2,
+        alpha: Math.random() * 0.7 + 0.2,
+        speed: Math.random() * 0.015 + 0.005,
+        dir: Math.random() > 0.5 ? 1 : -1
+      });
+    }
+  }
+
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.alpha += s.speed * s.dir;
+      if (s.alpha >= 0.9 || s.alpha <= 0.1) s.dir *= -1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(232, 244, 253, ${s.alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+
+  resize();
+  initStars();
+  drawStars();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+
+  // === COUNTER ANIMATION ===
+  function animateCounters() {
+    const counters = document.querySelectorAll('[data-target]');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = parseInt(el.dataset.target);
+        let current = 0;
+        const step = Math.ceil(target / 60);
+        const timer = setInterval(() => {
+          current = Math.min(current + step, target);
+          el.textContent = current;
+          if (current >= target) clearInterval(timer);
+        }, 25);
+        observer.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(c => observer.observe(c));
+  }
+
+  animateCounters();
+
+  // === SET APOD DATE ===
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  document.getElementById('apod-date').textContent = `// ${dateStr.toUpperCase()}`;
+</script>
+
+</body>
+</html>
